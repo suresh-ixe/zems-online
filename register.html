@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alumni Registration – Zion English Medium School (ZEMS)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <strong>ZEMS</strong>
+        <span>Zion English Medium School</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="form-wrap">
+      <h1>Alumni Event Registration</h1>
+      <form id="reg-form">
+        <label for="name">Full name</label>
+        <input id="name" name="name" required>
+
+        <label for="batch">Year of passing out (batch)</label>
+        <input id="batch" name="batch" type="number" min="1950" max="2100" placeholder="e.g. 2010" required>
+
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" required>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required>
+
+        <label for="guests">Number of people attending (including you)</label>
+        <input id="guests" name="guests" type="number" min="1" max="10" value="1" required>
+
+        <label for="notes">Message (optional)</label>
+        <textarea id="notes" name="notes" rows="3"></textarea>
+
+        <button class="btn" type="submit">Register</button>
+        <p id="msg" role="status" style="margin-top:14px;color:var(--green);font-weight:600"></p>
+      </form>
+      <a class="back-link" href="index.html">&larr; Back to home</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Zion English Medium School (ZEMS). All rights reserved.
+  </footer>
+
+  <script>
+    // Placeholder: no backend yet, so nothing is sent or stored.
+    document.getElementById("reg-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      document.getElementById("msg").textContent =
+        "Thank you! (Demo only – online submission is not connected yet.)";
+    });
+  </script>
+</body>
+</html>
