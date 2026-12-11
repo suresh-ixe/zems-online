@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register – ZEMS Alumni Meet 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800&family=Nunito:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="siteHeader" class="scrolled" style="position:absolute;background:transparent;box-shadow:none">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <strong>ZEMS</strong>
+        <span>Zion English Medium School</span>
+      </a>
+      <nav class="primary">
+        <a href="index.html" class="btn btn-outline">&larr; Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <h1>Alumni Meet Registration</h1>
+    <p>16 January 2027 &middot; ZEMS School Campus</p>
+    <p class="deadline-banner">Last date to register: <strong>2 January 2027</strong></p>
+  </div>
+
+  <main>
+    <div class="form-wrap form-wrap-wide">
+      <p id="closed-msg" class="form-closed hidden" role="alert">
+        Registration is closed. The last date was 2 January 2027.
+      </p>
+
+      <form id="reg-form">
+        <fieldset class="type-picker">
+          <legend>I am registering as</legend>
+          <label class="radio-card">
+            <input type="radio" name="registrationType" value="student" checked>
+            <span>
+              <strong>Student / Alumni</strong>
+              <small>Registration fee applies (pay via QR below)</small>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="registrationType" value="staff">
+            <span>
+              <strong>Staff</strong>
+              <small>No payment required</small>
+            </span>
+          </label>
+        </fieldset>
+
+        <label for="name">Full name</label>
+        <input id="name" name="name" required autocomplete="name">
+
+        <label for="batch" id="batch-label">Year of passing out (batch)</label>
+        <input id="batch" name="batch" type="number" min="1950" max="2100" placeholder="e.g. 2010">
+
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" required autocomplete="tel">
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email">
+
+        <label for="guests">Number of people attending (including you)</label>
+        <input id="guests" name="guests" type="number" min="1" max="20" value="1" required>
+
+        <div class="tshirt-block">
+          <div class="tshirt-fields">
+            <label for="tshirtSize">T-shirt size</label>
+            <select id="tshirtSize" name="tshirtSize" required>
+              <option value="">Select size</option>
+              <option>XS</option><option>S</option><option>M</option><option>L</option>
+              <option>XL</option><option>XXL</option><option>XXXL</option>
+            </select>
+          </div>
+          <figure class="tshirt-preview">
+            <img src="t-shirt.png" alt="Event T-shirt sample">
+            <figcaption>Event T-shirt</figcaption>
+          </figure>
+        </div>
+
+        <label>Food preference</label>
+        <div class="inline-options">
+          <label class="chip"><input type="radio" name="food" value="veg" checked> Vegetarian</label>
+          <label class="chip"><input type="radio" name="food" value="nonveg"> Non-vegetarian</label>
+        </div>
+
+        <label>Accommodation required?</label>
+        <div class="inline-options">
+          <label class="chip"><input type="radio" name="accommodation" value="no" checked> No</label>
+          <label class="chip"><input type="radio" name="accommodation" value="yes"> Yes</label>
+        </div>
+
+        <label for="testimonial">Testimonial (optional)</label>
+        <textarea id="testimonial" name="testimonial" rows="4" placeholder="Share a memory or message for the reunion booklet / display…"></textarea>
+
+        <div id="payment-block" class="payment-block">
+          <h2>Registration payment</h2>
+          <p>Complete payment using the QR code, then submit this form. Staff registrations do not require payment.</p>
+          <img src="QR-code.png" alt="Payment QR code" class="payment-qr">
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="submit-btn">Register</button>
+        <p id="msg" class="form-msg" role="status"></p>
+      </form>
+      <a class="back-link" href="index.html">&larr; Back to home</a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>Zion English Medium School (ZEMS)</strong> &middot; Alumni Meet 2027</p>
+      <p>&copy; 2026 ZEMS. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const DEADLINE = Date.parse("2027-01-02T23:59:59+05:30");
+    const form = document.getElementById("reg-form");
+    const closedMsg = document.getElementById("closed-msg");
+    const paymentBlock = document.getElementById("payment-block");
+    const batchInput = document.getElementById("batch");
+    const batchLabel = document.getElementById("batch-label");
+    const msg = document.getElementById("msg");
+    const submitBtn = document.getElementById("submit-btn");
+
+    function isStaff() {
+      return document.querySelector('input[name="registrationType"]:checked')?.value === "staff";
+    }
+
+    function syncTypeUI() {
+      const staff = isStaff();
+      paymentBlock.classList.toggle("hidden", staff);
+      batchInput.required = !staff;
+      batchLabel.textContent = staff
+        ? "Year of passing out (batch, optional)"
+        : "Year of passing out (batch)";
+    }
+
+    document.querySelectorAll('input[name="registrationType"]').forEach(el => {
+      el.addEventListener("change", syncTypeUI);
+    });
+    syncTypeUI();
+
+    if (Date.now() > DEADLINE) {
+      form.classList.add("hidden");
+      closedMsg.classList.remove("hidden");
+    }
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      msg.textContent = "";
+      submitBtn.disabled = true;
+
+      const fd = new FormData(form);
+      const payload = {
+        registrationType: fd.get("registrationType"),
+        name: fd.get("name"),
+        batch: fd.get("batch"),
+        phone: fd.get("phone"),
+        email: fd.get("email"),
+        guests: fd.get("guests"),
+        tshirtSize: fd.get("tshirtSize"),
+        food: fd.get("food"),
+        accommodation: fd.get("accommodation"),
+        testimonial: fd.get("testimonial"),
+      };
+
+      try {
+        const res = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = data.error || "Something went wrong. Please try again.";
+          submitBtn.disabled = false;
+          return;
+        }
+        msg.style.color = "var(--teal)";
+        msg.textContent = data.message || "Thank you! Your registration has been received.";
+        form.reset();
+        syncTypeUI();
+      } catch {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Network error. Please check your connection and try again.";
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
