@@ -124,8 +124,9 @@
           <label class="chip"><input type="radio" name="accommodation" value="yes"> Yes</label>
         </div>
 
-        <label for="testimonial">Testimonial (optional)</label>
-        <textarea id="testimonial" name="testimonial" rows="4" placeholder="Share a memory or message for the reunion booklet / display…"></textarea>
+        <label for="testimonial">Testimonial (max 300 words)</label>
+        <textarea id="testimonial" name="testimonial" rows="4" required placeholder="Share a memory or message for the reunion booklet / display…"></textarea>
+        <p id="word-count" class="file-info" style="color:var(--charcoal-soft)">0 / 300 words</p>
 
         <div id="payment-block" class="payment-block">
           <h2>Registration payment</h2>
@@ -145,7 +146,7 @@
         <button class="btn btn-primary" type="submit" id="submit-btn">Register</button>
         <p id="msg" class="form-msg" role="status"></p>
       </form>
-      <p class="contact-help">Facing any issues with registration or payment? Contact us at <a href="mailto:zemsbidecinnial2027@gmail.com">zemsbidecinnial2027@gmail.com</a>.</p>
+      <p class="contact-help">Facing any issues with registration or payment? Contact us at <a href="mailto:zemsbidecinnial2027@gmail.com">zemsbidecinnial2027@gmail.com</a> or call <a href="tel:9347154827">9347154827</a> / <a href="tel:8790592259">8790592259</a>.</p>
       <a class="back-link" href="index.html">&larr; Back to home</a>
     </div>
   </main>
@@ -153,7 +154,7 @@
   <footer>
     <div class="wrap">
       <p><strong>Zion English Medium School (ZEMS)</strong> &middot; Bidecennial Celebrations 2027</p>
-      <p style="margin-top:6px">For any questions or issues, contact <a href="mailto:zemsbidecinnial2027@gmail.com" style="color:var(--gold-light);text-decoration:underline">zemsbidecinnial2027@gmail.com</a></p>
+      <p style="margin-top:6px">For any questions or issues, contact <a href="mailto:zemsbidecinnial2027@gmail.com" style="color:var(--gold-light);text-decoration:underline">zemsbidecinnial2027@gmail.com</a> &middot; <a href="tel:9347154827" style="color:var(--gold-light)">9347154827</a> / <a href="tel:8790592259" style="color:var(--gold-light)">8790592259</a></p>
       <p style="margin-top:6px">&copy; 2026 ZEMS. All rights reserved.</p>
     </div>
   </footer>
@@ -169,7 +170,20 @@
     const extraSelect = document.getElementById("extraPeople");
     const screenshotInput = document.getElementById("paymentScreenshot");
     const fileInfo = document.getElementById("file-info");
+    const testimonialInput = document.getElementById("testimonial");
+    const wordCountEl = document.getElementById("word-count");
     const feeTotalEl = document.getElementById("fee-total");
+
+    function countWords(text) {
+      const trimmed = String(text || "").trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
+    }
+
+    testimonialInput.addEventListener("input", () => {
+      const count = countWords(testimonialInput.value);
+      wordCountEl.textContent = `${count} / 300 words`;
+      wordCountEl.style.color = count > 300 ? "var(--accent)" : "var(--charcoal-soft)";
+    });
     const feeBreakdownEl = document.getElementById("fee-breakdown");
     const msg = document.getElementById("msg");
     const submitBtn = document.getElementById("submit-btn");
@@ -250,6 +264,19 @@
       submitBtn.disabled = true;
 
       const fd = new FormData(form);
+      const testimonialWords = countWords(fd.get("testimonial"));
+      if (testimonialWords === 0) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Please write a testimonial.";
+        submitBtn.disabled = false;
+        return;
+      }
+      if (testimonialWords > 300) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = `Testimonial must be 300 words or fewer (currently ${testimonialWords} words).`;
+        submitBtn.disabled = false;
+        return;
+      }
       const extraPeople = Number(fd.get("extraPeople")) || 0;
       let paymentScreenshot = null;
 

@@ -266,11 +266,15 @@ async function handleRegister(request, env) {
 	const tshirtSize = String(body.tshirtSize || "").trim();
 	const food = body.food === "nonveg" ? "nonveg" : "veg";
 	const accommodation = body.accommodation === "yes" ? "yes" : "no";
-	const testimonial = String(body.testimonial || "").trim().slice(0, 2000);
+	const testimonial = String(body.testimonial || "").trim().slice(0, 5000);
+	const testimonialWords = testimonial ? testimonial.split(/\s+/).length : 0;
 
 	const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-	if (!name || !phone || !emailOk || !tshirtSize) {
+	if (!name || !phone || !emailOk || !tshirtSize || !testimonial) {
 		return json({ ok: false, error: "Please fill in all required fields." }, 400);
+	}
+	if (testimonialWords > 300) {
+		return json({ ok: false, error: "Testimonial must be 300 words or fewer." }, 400);
 	}
 	if (!Number.isFinite(guests) || guests < 1 || guests > 20) {
 		return json({ ok: false, error: "Please enter a valid number of attendees." }, 400);
