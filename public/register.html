@@ -128,6 +128,12 @@
         <textarea id="testimonial" name="testimonial" rows="4" required placeholder="Share a memory or message for the reunion booklet / display…"></textarea>
         <p id="word-count" class="file-info" style="color:var(--charcoal-soft)">0 / 300 words</p>
 
+        <div class="donation-box">
+          <label for="donation">Support the Celebration &ndash; Optional Donation (&#8377;)</label>
+          <p class="donation-note">The estimated cost of hosting the Bidecennial Celebrations is around <strong>&#8377;4.5 Lakh</strong>. If you would like to contribute an extra amount towards the event, enter it below (optional).</p>
+          <input id="donation" name="donation" type="number" min="0" step="1" placeholder="Enter amount in ₹ (optional)">
+        </div>
+
         <div id="payment-block" class="payment-block">
           <h2>Registration payment</h2>
           <div class="amount-box">
@@ -143,7 +149,10 @@
           <p id="file-info" class="file-info"></p>
         </div>
 
-        <button class="btn btn-primary" type="submit" id="submit-btn">Register</button>
+        <button class="btn btn-primary" type="submit" id="submit-btn">
+          <span class="btn-spinner hidden" id="btn-spinner" aria-hidden="true"></span>
+          <span id="btn-text">Register</span>
+        </button>
         <p id="msg" class="form-msg" role="status"></p>
       </form>
       <p class="contact-help">Facing any issues with registration or payment? Contact us at <a href="mailto:zemsbidecinnial2027@gmail.com">zemsbidecinnial2027@gmail.com</a> or call <a href="tel:9347154827">9347154827</a> / <a href="tel:8790592259">8790592259</a>.</p>
@@ -168,6 +177,7 @@
     const batchSelect = document.getElementById("batch");
     const batchLabel = document.getElementById("batch-label");
     const extraSelect = document.getElementById("extraPeople");
+    const donationInput = document.getElementById("donation");
     const screenshotInput = document.getElementById("paymentScreenshot");
     const fileInfo = document.getElementById("file-info");
     const testimonialInput = document.getElementById("testimonial");
@@ -187,13 +197,51 @@
     const feeBreakdownEl = document.getElementById("fee-breakdown");
     const msg = document.getElementById("msg");
     const submitBtn = document.getElementById("submit-btn");
+    const btnSpinner = document.getElementById("btn-spinner");
+    const btnText = document.getElementById("btn-text");
+
+    function setBtnState(state) {
+      submitBtn.classList.remove("btn-confirmed");
+      btnSpinner.classList.add("hidden");
+      if (state === "loading") {
+        submitBtn.disabled = true;
+        btnSpinner.classList.remove("hidden");
+        btnText.textContent = "Registering…";
+      } else if (state === "confirmed") {
+        submitBtn.disabled = true;
+        submitBtn.classList.add("btn-confirmed");
+        btnText.textContent = "✓ Registration Confirmed";
+      } else {
+        submitBtn.disabled = false;
+        btnText.textContent = "Register";
+      }
+    }
 
     function isStaff() {
       return document.querySelector('input[name="registrationType"]:checked')?.value === "staff";
     }
 
+    function getDonation() {
+      return Math.max(0, Math.floor(Number(donationInput.value) || 0));
+    }
+
     function updateFee() {
-      if (isStaff()) return;
+      const staff = isStaff();
+      const donation = getDonation();
+
+      if (staff) {
+        const showPay = donation > 0;
+        paymentBlock.classList.toggle("hidden", !showPay);
+        screenshotInput.required = showPay;
+        if (showPay) {
+          feeTotalEl.textContent = "₹" + donation.toLocaleString("en-IN");
+          feeBreakdownEl.textContent = `Staff registration: Free + Donation: ₹${donation.toLocaleString("en-IN")}`;
+        }
+        return;
+      }
+
+      paymentBlock.classList.remove("hidden");
+      screenshotInput.required = true;
       const batch = batchSelect.value;
       const extra = Math.max(0, Number(extraSelect.value) || 0);
       if (!batch) {
@@ -203,18 +251,17 @@
       }
       const base = batch === "2024" || batch === "2025" ? 400 : 700;
       const extraFee = extra * 500;
-      const total = base + extraFee;
+      const total = base + extraFee + donation;
       feeTotalEl.textContent = "₹" + total.toLocaleString("en-IN");
-      feeBreakdownEl.textContent = extra > 0
-        ? `Batch ${batch}: ₹${base} + ${extra} extra × ₹500 = ₹${total.toLocaleString("en-IN")}`
-        : `Batch ${batch} registration fee: ₹${base}`;
+      const parts = [`Batch ${batch}: ₹${base}`];
+      if (extra > 0) parts.push(`${extra} extra × ₹500`);
+      if (donation > 0) parts.push(`Donation: ₹${donation.toLocaleString("en-IN")}`);
+      feeBreakdownEl.textContent = parts.join(" + ") + (parts.length > 1 ? ` = ₹${total.toLocaleString("en-IN")}` : "");
     }
 
     function syncTypeUI() {
       const staff = isStaff();
-      paymentBlock.classList.toggle("hidden", staff);
       batchSelect.required = !staff;
-      screenshotInput.required = !staff;
       batchLabel.textContent = staff
         ? "Select batch (optional for staff)"
         : "Select batch (year of passing out)";
@@ -226,6 +273,7 @@
     });
     batchSelect.addEventListener("change", updateFee);
     extraSelect.addEventListener("change", updateFee);
+    donationInput.addEventListener("input", updateFee);
     screenshotInput.addEventListener("change", () => {
       const f = screenshotInput.files?.[0];
       if (!f) { fileInfo.textContent = ""; return; }
@@ -261,37 +309,39 @@
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       msg.textContent = "";
-      submitBtn.disabled = true;
+      setBtnState("loading");
 
       const fd = new FormData(form);
       const testimonialWords = countWords(fd.get("testimonial"));
       if (testimonialWords === 0) {
         msg.style.color = "var(--accent)";
         msg.textContent = "Please write a testimonial.";
-        submitBtn.disabled = false;
+        setBtnState("idle");
         return;
       }
       if (testimonialWords > 300) {
         msg.style.color = "var(--accent)";
         msg.textContent = `Testimonial must be 300 words or fewer (currently ${testimonialWords} words).`;
-        submitBtn.disabled = false;
+        setBtnState("idle");
         return;
       }
       const extraPeople = Number(fd.get("extraPeople")) || 0;
+      const donation = getDonation();
+      const needsPayment = !isStaff() || donation > 0;
       let paymentScreenshot = null;
 
-      if (!isStaff()) {
+      if (needsPayment) {
         const file = screenshotInput.files?.[0];
         if (!file) {
           msg.style.color = "var(--accent)";
           msg.textContent = "Please upload your payment screenshot.";
-          submitBtn.disabled = false;
+          setBtnState("idle");
           return;
         }
         if (file.size > MAX_FILE_BYTES) {
           msg.style.color = "var(--accent)";
           msg.textContent = "Payment screenshot must be under 5 MB.";
-          submitBtn.disabled = false;
+          setBtnState("idle");
           return;
         }
         try {
@@ -299,7 +349,7 @@
         } catch (err) {
           msg.style.color = "var(--accent)";
           msg.textContent = err.message;
-          submitBtn.disabled = false;
+          setBtnState("idle");
           return;
         }
       }
@@ -316,6 +366,7 @@
         food: fd.get("food"),
         accommodation: fd.get("accommodation"),
         testimonial: fd.get("testimonial"),
+        donation,
         paymentScreenshot,
       };
 
@@ -329,18 +380,21 @@
         if (!res.ok || !data.ok) {
           msg.style.color = "var(--accent)";
           msg.textContent = data.error || "Something went wrong. Please try again.";
-          submitBtn.disabled = false;
+          setBtnState("idle");
           return;
         }
-        msg.style.color = "var(--teal)";
-        msg.textContent = data.message || "Thank you! Check your email for a confirmation.";
+        msg.style.color = "#1b7a43";
+        msg.textContent = data.message || "Registration confirmed! Check your email for details.";
+        setBtnState("confirmed");
         form.reset();
         fileInfo.textContent = "";
+        wordCountEl.textContent = "0 / 300 words";
+        wordCountEl.style.color = "var(--charcoal-soft)";
         syncTypeUI();
       } catch {
         msg.style.color = "var(--accent)";
         msg.textContent = "Network error. Please check your connection and try again.";
-        submitBtn.disabled = false;
+        setBtnState("idle");
       }
     });
   </script>

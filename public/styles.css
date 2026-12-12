@@ -266,6 +266,13 @@ footer strong { color: var(--white); font-family: var(--display); }
 .chip:has(input:checked) { border-color: var(--teal); background: rgba(2, 131, 152, .08); }
 .chip input { width: auto; }
 
+.donation-box {
+  margin-top: 22px; padding: 18px 20px; border-radius: 10px;
+  background: rgba(212, 160, 23, .08); border: 1px solid rgba(212, 160, 23, .45);
+}
+.donation-box label { margin-top: 0; }
+.donation-note { font-size: 13.5px; color: var(--charcoal-soft); margin-bottom: 10px; line-height: 1.5; }
+
 .payment-block {
   margin-top: 24px; padding: 20px; border-radius: 10px;
   background: var(--gray-bg); border: 1px solid var(--line);
@@ -330,6 +337,18 @@ footer strong { color: var(--white); font-family: var(--display); }
 .file-info { font-size: 13px; margin-top: 6px; font-weight: 600; }
 .contact-help { margin-top: 18px; font-size: 14px; color: var(--charcoal-soft); }
 .contact-help a { color: var(--teal); font-weight: 600; text-decoration: underline; }
+
+.btn:disabled { opacity: .85; cursor: not-allowed; transform: none; }
+.btn-confirmed, .btn-confirmed:hover, .btn-confirmed:disabled {
+  background: #1b7a43; color: var(--white); opacity: 1;
+  box-shadow: 0 6px 18px rgba(27, 122, 67, .35);
+}
+.btn-spinner {
+  width: 16px; height: 16px; border: 2.5px solid rgba(255, 255, 255, .4);
+  border-top-color: var(--white); border-radius: 50%;
+  animation: spin .7s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 600px) {
   .tshirt-block { grid-template-columns: 1fr; }

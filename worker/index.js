@@ -16,14 +16,21 @@ function json(data, status = 200, extra = {}) {
 const esc = (s) => String(s).replace(/</g, "&lt;");
 
 function calculateFee(body) {
+	const donation = Math.max(0, Math.floor(Number(body.donation) || 0));
 	if (body.registrationType === "staff") {
-		return { total: 0, label: "Not required (staff)" };
+		if (donation > 0) {
+			return { total: donation, donation, label: `₹${donation} (Staff: Free + Donation ₹${donation})` };
+		}
+		return { total: 0, donation: 0, label: "Not required (staff)" };
 	}
 	const base = body.batch === "2024" || body.batch === "2025" ? 400 : 700;
 	const extraCount = Math.max(0, (Number(body.guests) || 1) - 1);
-	const total = base + extraCount * 500;
-	const detail = extraCount > 0 ? ` (₹${base} + ${extraCount} extra × ₹500)` : "";
-	return { total, label: `₹${total}${detail} — pay via QR on registration page` };
+	const total = base + extraCount * 500 + donation;
+	const parts = [`₹${base}`];
+	if (extraCount > 0) parts.push(`${extraCount} extra × ₹500`);
+	if (donation > 0) parts.push(`Donation ₹${donation}`);
+	const detail = parts.length > 1 ? ` (${parts.join(" + ")})` : "";
+	return { total, donation, label: `₹${total}${detail} — pay via QR on registration page` };
 }
 
 function fieldRows(body) {
@@ -38,6 +45,7 @@ function fieldRows(body) {
 		["T-shirt size", body.tshirtSize],
 		["Food preference", body.food === "nonveg" ? "Non-vegetarian" : "Vegetarian"],
 		["Accommodation required", body.accommodation === "yes" ? "Yes" : "No"],
+		["Donation", fee.donation > 0 ? `₹${fee.donation}` : "—"],
 		["Payment", fee.label],
 		["Testimonial", body.testimonial || "—"],
 	];
@@ -193,6 +201,7 @@ async function appendToGoogleSheet(env, body) {
 		secret: env.GOOGLE_SHEET_WEBHOOK_SECRET || "",
 		submittedAt: new Date().toISOString(),
 		...body,
+		donation: fee.donation,
 		amountPaid: fee.total,
 		food: body.food === "nonveg" ? "Non-vegetarian" : "Vegetarian",
 		accommodation: body.accommodation === "yes" ? "Yes" : "No",
@@ -283,9 +292,11 @@ async function handleRegister(request, env) {
 		return json({ ok: false, error: "Batch year is required for student registration." }, 400);
 	}
 
+	const donation = Math.max(0, Math.floor(Number(body.donation) || 0));
 	const screenshot = body.paymentScreenshot;
 	const attachments = [];
-	if (registrationType === "student") {
+	const needsPayment = registrationType === "student" || donation > 0;
+	if (needsPayment) {
 		if (!screenshot || !screenshot.content || !screenshot.filename) {
 			return json({ ok: false, error: "Please upload your payment screenshot." }, 400);
 		}
@@ -308,6 +319,7 @@ async function handleRegister(request, env) {
 		tshirtSize,
 		food,
 		accommodation,
+		donation,
 		testimonial,
 	};
 
