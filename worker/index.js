@@ -90,18 +90,20 @@ Zion English Medium School (ZEMS)`;
 }
 
 function confirmationHtml(body) {
+	const qrSection =
+		body.registrationType === "staff"
+			? "<p style=\"margin-top:16px\">No registration fee for staff.</p>"
+			: `<p style="margin-top:16px">If you have not paid yet, scan the QR code below (also attached as <strong>ZEMS-Payment-QR.png</strong>) or visit <a href="https://zems.online/register.html">the registration page</a>.</p>
+  <p><img src="https://zems.online/QR-code.png" alt="ZEMS Payment QR Code" style="max-width:220px;border-radius:8px;border:1px solid #dde3ea"></p>`;
+
 	return `
 <div style="font-family:system-ui,-apple-system,sans-serif;max-width:640px;line-height:1.5;color:#1e1e1e">
   <h1 style="color:#00374e;font-size:22px;margin:0 0 8px">Registration confirmed</h1>
   <p>Dear ${esc(body.name)},</p>
-  <p>Thank you for registering for the <strong>ZEMS Alumni Meet</strong>.</p>
-  <p><strong>When:</strong> 16 January 2027<br><strong>Where:</strong> ZEMS School Campus</p>
+  <p>Thank you for registering for the <strong>ZEMS Bidecennial Celebrations</strong>.</p>
+  <p><strong>When:</strong> 16 January 2027 &middot; 3:00 PM<br><strong>Where:</strong> ZEMS School Campus</p>
   ${detailsTableHtml(body, "Your registration details")}
-  <p style="margin-top:16px">${
-		body.registrationType === "staff"
-			? "No registration fee for staff."
-			: 'If you have not paid yet, use the QR code on <a href="https://zems.online/register.html">the registration page</a>.'
-	}</p>
+  ${qrSection}
   <p>We look forward to seeing you.<br><strong>Zion English Medium School (ZEMS)</strong></p>
 </div>`;
 }
@@ -119,7 +121,7 @@ function fromAddress(env) {
 	return `ZEMS Alumni Meet <${addr}>`;
 }
 
-async function sendViaResend(env, { to, subject, text, html, replyTo }) {
+async function sendViaResend(env, { to, subject, text, html, replyTo, attachments }) {
 	const res = await fetch("https://api.resend.com/emails", {
 		method: "POST",
 		headers: {
@@ -133,6 +135,7 @@ async function sendViaResend(env, { to, subject, text, html, replyTo }) {
 			text,
 			html,
 			...(replyTo ? { reply_to: replyTo } : {}),
+			...(attachments && attachments.length ? { attachments } : {}),
 		}),
 	});
 	const data = await res.json().catch(() => ({}));
@@ -159,11 +162,11 @@ async function sendViaCloudflare(env, { to, toName, subject, text, html, replyTo
 	await env.SEND_EMAIL.send(msg);
 }
 
-async function deliverEmail(env, { to, toName, subject, text, html, replyTo }) {
+async function deliverEmail(env, { to, toName, subject, text, html, replyTo, attachments }) {
 	const reply = typeof replyTo === "string" ? replyTo : replyTo?.email;
 
 	if (env.RESEND_API_KEY) {
-		return sendViaResend(env, { to, subject, text, html, replyTo: reply });
+		return sendViaResend(env, { to, subject, text, html, replyTo: reply, attachments });
 	}
 	if (env.SEND_EMAIL) {
 		return sendViaCloudflare(env, {
@@ -185,10 +188,12 @@ async function appendToGoogleSheet(env, body) {
 	const url = env.GOOGLE_SHEET_WEBHOOK_URL;
 	if (!url) return;
 
+	const fee = calculateFee(body);
 	const payload = {
 		secret: env.GOOGLE_SHEET_WEBHOOK_SECRET || "",
 		submittedAt: new Date().toISOString(),
 		...body,
+		amountPaid: fee.total,
 		food: body.food === "nonveg" ? "Non-vegetarian" : "Vegetarian",
 		accommodation: body.accommodation === "yes" ? "Yes" : "No",
 		registrationType: body.registrationType === "staff" ? "Staff" : "Student / Alumni",
@@ -222,6 +227,22 @@ function emailErrorMessage(err) {
 		return "We could not send to that email on the Cloudflare free plan. Add a Resend API key on the server.";
 	}
 	return "Could not send email. Please try again or contact the organisers.";
+}
+
+async function loadQrAttachment(env) {
+	try {
+		const res = await env.ASSETS.fetch(new Request("https://assets.local/QR-code.png"));
+		if (!res.ok) return null;
+		const bytes = new Uint8Array(await res.arrayBuffer());
+		let binary = "";
+		for (let i = 0; i < bytes.length; i += 0x8000) {
+			binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+		}
+		return { filename: "ZEMS-Payment-QR.png", content: btoa(binary) };
+	} catch (err) {
+		console.error("Failed to load QR-code.png:", err);
+		return null;
+	}
 }
 
 async function handleRegister(request, env) {
@@ -258,6 +279,21 @@ async function handleRegister(request, env) {
 		return json({ ok: false, error: "Batch year is required for student registration." }, 400);
 	}
 
+	const screenshot = body.paymentScreenshot;
+	const attachments = [];
+	if (registrationType === "student") {
+		if (!screenshot || !screenshot.content || !screenshot.filename) {
+			return json({ ok: false, error: "Please upload your payment screenshot." }, 400);
+		}
+		if (String(screenshot.content).length > 7 * 1024 * 1024) {
+			return json({ ok: false, error: "Payment screenshot is too large (max 5 MB)." }, 400);
+		}
+		attachments.push({
+			filename: String(screenshot.filename).replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100),
+			content: String(screenshot.content),
+		});
+	}
+
 	body = {
 		registrationType,
 		name,
@@ -275,6 +311,12 @@ async function handleRegister(request, env) {
 	const organiserSubject = `ZEMS Alumni Meet — ${registrationType === "staff" ? "Staff" : "Student"}: ${name}`;
 	const confirmSubject = "Your ZEMS Alumni Meet registration (16 Jan 2027)";
 
+	const confirmAttachments = [];
+	if (registrationType === "student") {
+		const qrAttachment = await loadQrAttachment(env);
+		if (qrAttachment) confirmAttachments.push(qrAttachment);
+	}
+
 	try {
 		await deliverEmail(env, {
 			to: email,
@@ -283,6 +325,7 @@ async function handleRegister(request, env) {
 			text: confirmationText(body),
 			html: confirmationHtml(body),
 			replyTo: organiser,
+			attachments: confirmAttachments,
 		});
 	} catch (err) {
 		console.error("Confirmation email failed:", err);
@@ -297,6 +340,7 @@ async function handleRegister(request, env) {
 			text: fieldLines(body),
 			html: organiserHtml(body),
 			replyTo: email,
+			attachments,
 		});
 	} catch (err) {
 		console.error("Organiser copy failed:", err);

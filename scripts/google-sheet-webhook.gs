@@ -20,6 +20,7 @@ var HEADER = [
   "T-shirt",
   "Food",
   "Accommodation",
+  "Amount Paid",
   "Testimonial",
 ];
 
@@ -47,6 +48,7 @@ function doPost(e) {
       data.tshirtSize || "",
       data.food || "",
       data.accommodation || "",
+      data.amountPaid !== undefined ? data.amountPaid : "",
       data.testimonial || "",
     ]);
 

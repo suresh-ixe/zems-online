@@ -314,6 +314,23 @@ footer strong { color: var(--white); font-family: var(--display); }
 .fee-total { font-family: var(--display); font-size: 16px; color: var(--navy); margin-bottom: 10px; }
 .fee-total span { font-family: var(--sans); font-size: 13px; color: var(--charcoal-soft); font-weight: 400; }
 
+.amount-box {
+  background: var(--white); border: 2px solid var(--gold); border-radius: 10px;
+  padding: 16px 18px; margin-bottom: 14px; text-align: center;
+}
+.amount-label {
+  display: block; font-family: var(--display); font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--teal);
+}
+.amount-value {
+  display: block; font-family: var(--display); font-size: 34px; font-weight: 800;
+  color: var(--navy); line-height: 1.15; margin: 4px 0;
+}
+.amount-breakdown { display: block; font-size: 13px; color: var(--charcoal-soft); }
+.file-info { font-size: 13px; margin-top: 6px; font-weight: 600; }
+.contact-help { margin-top: 18px; font-size: 14px; color: var(--charcoal-soft); }
+.contact-help a { color: var(--teal); font-weight: 600; text-decoration: underline; }
+
 @media (max-width: 600px) {
   .tshirt-block { grid-template-columns: 1fr; }
   .tshirt-preview { margin-top: 8px; }
