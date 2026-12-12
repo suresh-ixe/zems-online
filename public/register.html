@@ -23,8 +23,8 @@
   </header>
 
   <div class="page-head">
-    <h1>Alumni Meet Registration</h1>
-    <p>16 January 2027 &middot; ZEMS School Campus</p>
+    <h1>Bidecennial Celebrations Registration</h1>
+    <p>20 Years of Zeal &amp; Excellence &middot; 16 January 2027 &middot; ZEMS School Campus</p>
     <p class="deadline-banner">Last date to register: <strong>2 January 2027</strong></p>
   </div>
 
@@ -100,6 +100,13 @@
 
         <div id="payment-block" class="payment-block">
           <h2>Registration payment</h2>
+          <ul class="fee-summary-list">
+            <li>Students (Batch 2024 &amp; 2025): <strong>&#8377;400</strong></li>
+            <li>Students (Other batches): <strong>&#8377;700</strong></li>
+            <li>Extra person: <strong>&#8377;500</strong> each</li>
+            <li>Staff: <strong>Free</strong> (no payment required)</li>
+          </ul>
+          <p class="fee-total">Estimated total: <strong id="fee-total">&#8377;700</strong> <span id="fee-breakdown"></span></p>
           <p>Complete payment using the QR code, then submit this form. Staff registrations do not require payment.</p>
           <img src="QR-code.png" alt="Payment QR code" class="payment-qr">
         </div>
@@ -125,11 +132,29 @@
     const paymentBlock = document.getElementById("payment-block");
     const batchInput = document.getElementById("batch");
     const batchLabel = document.getElementById("batch-label");
+    const guestsInput = document.getElementById("guests");
+    const feeTotalEl = document.getElementById("fee-total");
+    const feeBreakdownEl = document.getElementById("fee-breakdown");
     const msg = document.getElementById("msg");
     const submitBtn = document.getElementById("submit-btn");
 
     function isStaff() {
       return document.querySelector('input[name="registrationType"]:checked')?.value === "staff";
+    }
+
+    function updateFee() {
+      if (isStaff()) return;
+      const batch = String(batchInput.value || "").trim();
+      const base = batch === "2024" || batch === "2025" ? 400 : 700;
+      const guests = Math.max(1, Math.min(20, Number(guestsInput.value) || 1));
+      const extra = (guests - 1) * 500;
+      const total = base + extra;
+      feeTotalEl.textContent = "₹" + total;
+      feeBreakdownEl.textContent = extra > 0
+        ? `(₹${base} + ${guests - 1} extra × ₹500)`
+        : batch === "2024" || batch === "2025"
+          ? "(Batch 2024/2025 rate)"
+          : "(Standard student rate)";
     }
 
     function syncTypeUI() {
@@ -139,11 +164,14 @@
       batchLabel.textContent = staff
         ? "Year of passing out (batch, optional)"
         : "Year of passing out (batch)";
+      updateFee();
     }
 
     document.querySelectorAll('input[name="registrationType"]').forEach(el => {
       el.addEventListener("change", syncTypeUI);
     });
+    batchInput.addEventListener("input", updateFee);
+    guestsInput.addEventListener("input", updateFee);
     syncTypeUI();
 
     if (Date.now() > DEADLINE) {
@@ -184,7 +212,7 @@
           return;
         }
         msg.style.color = "var(--teal)";
-        msg.textContent = data.message || "Thank you! Your registration has been received.";
+        msg.textContent = data.message || "Thank you! Check your email for a confirmation.";
         form.reset();
         syncTypeUI();
       } catch {

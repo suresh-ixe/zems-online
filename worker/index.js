@@ -13,20 +13,215 @@ function json(data, status = 200, extra = {}) {
 	});
 }
 
-function fieldLines(body) {
+const esc = (s) => String(s).replace(/</g, "&lt;");
+
+function calculateFee(body) {
+	if (body.registrationType === "staff") {
+		return { total: 0, label: "Not required (staff)" };
+	}
+	const base = body.batch === "2024" || body.batch === "2025" ? 400 : 700;
+	const extraCount = Math.max(0, (Number(body.guests) || 1) - 1);
+	const total = base + extraCount * 500;
+	const detail = extraCount > 0 ? ` (₹${base} + ${extraCount} extra × ₹500)` : "";
+	return { total, label: `₹${total}${detail} — pay via QR on registration page` };
+}
+
+function fieldRows(body) {
+	const fee = calculateFee(body);
 	return [
-		["Registration type", body.registrationType],
+		["Registration type", body.registrationType === "staff" ? "Staff" : "Student / Alumni"],
 		["Name", body.name],
 		["Batch (year)", body.batch || "—"],
 		["Phone", body.phone],
 		["Email", body.email],
 		["People attending", body.guests],
 		["T-shirt size", body.tshirtSize],
-		["Food preference", body.food],
-		["Accommodation required", body.accommodation],
-		["Payment", body.registrationType === "staff" ? "Not required (staff)" : "Student — see QR on form"],
+		["Food preference", body.food === "nonveg" ? "Non-vegetarian" : "Vegetarian"],
+		["Accommodation required", body.accommodation === "yes" ? "Yes" : "No"],
+		["Payment", fee.label],
 		["Testimonial", body.testimonial || "—"],
-	].map(([k, v]) => `${k}: ${v}`).join("\n");
+	];
+}
+
+function fieldLines(body) {
+	return fieldRows(body).map(([k, v]) => `${k}: ${v}`).join("\n");
+}
+
+function detailsTableHtml(body, heading) {
+	const rows = fieldRows(body)
+		.map(
+			([k, v]) => `<tr>
+  <td style="padding:10px 12px;border:1px solid #dde3ea;background:#f1f4f8;font-weight:600;width:40%;vertical-align:top">${esc(k)}</td>
+  <td style="padding:10px 12px;border:1px solid #dde3ea;vertical-align:top">${esc(v)}</td>
+</tr>`,
+		)
+		.join("");
+
+	return `
+<div style="font-family:system-ui,-apple-system,sans-serif;color:#1e1e1e">
+  ${heading ? `<h2 style="color:#00374e;margin:0 0 12px;font-size:18px">${esc(heading)}</h2>` : ""}
+  <table role="presentation" style="border-collapse:collapse;width:100%;max-width:640px;font-size:14px;line-height:1.45">
+    ${rows}
+  </table>
+</div>`;
+}
+
+function confirmationText(body) {
+	const paymentLine =
+		body.registrationType === "staff"
+			? "No registration fee for staff."
+			: "If you have not paid yet, use the QR code on https://zems.online/register.html";
+
+	return `Dear ${body.name},
+
+Thank you for registering for the ZEMS Alumni Meet.
+
+Event: 16 January 2027
+Venue: ZEMS School Campus
+
+Your details:
+${fieldLines(body)}
+
+${paymentLine}
+
+We look forward to seeing you.
+
+Zion English Medium School (ZEMS)`;
+}
+
+function confirmationHtml(body) {
+	return `
+<div style="font-family:system-ui,-apple-system,sans-serif;max-width:640px;line-height:1.5;color:#1e1e1e">
+  <h1 style="color:#00374e;font-size:22px;margin:0 0 8px">Registration confirmed</h1>
+  <p>Dear ${esc(body.name)},</p>
+  <p>Thank you for registering for the <strong>ZEMS Alumni Meet</strong>.</p>
+  <p><strong>When:</strong> 16 January 2027<br><strong>Where:</strong> ZEMS School Campus</p>
+  ${detailsTableHtml(body, "Your registration details")}
+  <p style="margin-top:16px">${
+		body.registrationType === "staff"
+			? "No registration fee for staff."
+			: 'If you have not paid yet, use the QR code on <a href="https://zems.online/register.html">the registration page</a>.'
+	}</p>
+  <p>We look forward to seeing you.<br><strong>Zion English Medium School (ZEMS)</strong></p>
+</div>`;
+}
+
+function organiserHtml(body) {
+	return `
+<div style="font-family:system-ui,-apple-system,sans-serif;max-width:640px;line-height:1.5;color:#1e1e1e">
+  <p style="margin:0 0 12px">New registration received for the alumni meet.</p>
+  ${detailsTableHtml(body, `${body.name} — ${body.registrationType === "staff" ? "Staff" : "Student"}`)}
+</div>`;
+}
+
+function fromAddress(env) {
+	const addr = env.REGISTRATION_FROM || "noreply@zems.online";
+	return `ZEMS Alumni Meet <${addr}>`;
+}
+
+async function sendViaResend(env, { to, subject, text, html, replyTo }) {
+	const res = await fetch("https://api.resend.com/emails", {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${env.RESEND_API_KEY}`,
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({
+			from: fromAddress(env),
+			to: [to],
+			subject,
+			text,
+			html,
+			...(replyTo ? { reply_to: replyTo } : {}),
+		}),
+	});
+	const data = await res.json().catch(() => ({}));
+	if (!res.ok) {
+		console.error("Resend error:", res.status, data);
+		const msg = data.message || "Resend could not send the email.";
+		const err = new Error(msg);
+		err.provider = "resend";
+		throw err;
+	}
+	return data;
+}
+
+async function sendViaCloudflare(env, { to, toName, subject, text, html, replyTo }) {
+	const fromEmail = env.REGISTRATION_FROM || "noreply@zems.online";
+	const msg = {
+		from: { email: fromEmail, name: "ZEMS Alumni Meet" },
+		to: { email: to, name: toName },
+		subject,
+		text,
+		html,
+	};
+	if (replyTo) msg.replyTo = replyTo;
+	await env.SEND_EMAIL.send(msg);
+}
+
+async function deliverEmail(env, { to, toName, subject, text, html, replyTo }) {
+	const reply = typeof replyTo === "string" ? replyTo : replyTo?.email;
+
+	if (env.RESEND_API_KEY) {
+		return sendViaResend(env, { to, subject, text, html, replyTo: reply });
+	}
+	if (env.SEND_EMAIL) {
+		return sendViaCloudflare(env, {
+			to,
+			toName,
+			subject,
+			text,
+			html,
+			replyTo: replyTo && typeof replyTo === "object" ? replyTo : undefined,
+		});
+	}
+	const err = new Error("NO_MAIL_PROVIDER");
+	err.code = "NO_MAIL_PROVIDER";
+	throw err;
+}
+
+/** Optional: append row to Google Sheet via Apps Script web app URL */
+async function appendToGoogleSheet(env, body) {
+	const url = env.GOOGLE_SHEET_WEBHOOK_URL;
+	if (!url) return;
+
+	const payload = {
+		secret: env.GOOGLE_SHEET_WEBHOOK_SECRET || "",
+		submittedAt: new Date().toISOString(),
+		...body,
+		food: body.food === "nonveg" ? "Non-vegetarian" : "Vegetarian",
+		accommodation: body.accommodation === "yes" ? "Yes" : "No",
+		registrationType: body.registrationType === "staff" ? "Staff" : "Student / Alumni",
+	};
+
+	try {
+		const res = await fetch(url, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
+		});
+		if (!res.ok) console.error("Google Sheet webhook failed:", res.status, await res.text());
+	} catch (err) {
+		console.error("Google Sheet webhook error:", err);
+	}
+}
+
+function emailErrorMessage(err) {
+	const code = err && typeof err === "object" && "code" in err ? err.code : "";
+	if (code === "NO_MAIL_PROVIDER") {
+		return "Email is not configured yet. The organiser needs to add a Resend API key.";
+	}
+	if (err?.provider === "resend" || (err instanceof Error && !code)) {
+		const m = err.message || "";
+		if (/domain.*not verified|verify your domain/i.test(m)) {
+			return "Email domain is not verified in Resend yet. Complete domain setup in the Resend dashboard.";
+		}
+		return m || "Could not send email. Please try again or contact the organisers.";
+	}
+	if (code === "E_RECIPIENT_PLAN_RESTRICTED" || code === "E_RECIPIENT_NOT_ALLOWED") {
+		return "We could not send to that email on the Cloudflare free plan. Add a Resend API key on the server.";
+	}
+	return "Could not send email. Please try again or contact the organisers.";
 }
 
 async function handleRegister(request, env) {
@@ -45,14 +240,15 @@ async function handleRegister(request, env) {
 	const name = String(body.name || "").trim();
 	const batch = String(body.batch || "").trim();
 	const phone = String(body.phone || "").trim();
-	const email = String(body.email || "").trim();
+	const email = String(body.email || "").trim().toLowerCase();
 	const guests = Number(body.guests);
 	const tshirtSize = String(body.tshirtSize || "").trim();
 	const food = body.food === "nonveg" ? "nonveg" : "veg";
 	const accommodation = body.accommodation === "yes" ? "yes" : "no";
 	const testimonial = String(body.testimonial || "").trim().slice(0, 2000);
 
-	if (!name || !phone || !email || !tshirtSize) {
+	const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	if (!name || !phone || !emailOk || !tshirtSize) {
 		return json({ ok: false, error: "Please fill in all required fields." }, 400);
 	}
 	if (!Number.isFinite(guests) || guests < 1 || guests > 20) {
@@ -75,35 +271,44 @@ async function handleRegister(request, env) {
 		testimonial,
 	};
 
-	const to = env.REGISTRATION_TO || "yoursureshnaik@gmail.com";
-	const fromEmail = env.REGISTRATION_FROM || "registrations@zems.online";
-	const subject = `ZEMS Alumni Meet — ${registrationType === "staff" ? "Staff" : "Student"}: ${name}`;
+	const organiser = env.REGISTRATION_TO || "zemsbidecinnial2027@gmail.com";
+	const organiserSubject = `ZEMS Alumni Meet — ${registrationType === "staff" ? "Staff" : "Student"}: ${name}`;
+	const confirmSubject = "Your ZEMS Alumni Meet registration (16 Jan 2027)";
 
-	if (!env.SEND_EMAIL) {
-		return json({
-			ok: false,
-			error: "Email is not configured on the server. Contact the organisers.",
-		}, 503);
+	try {
+		await deliverEmail(env, {
+			to: email,
+			toName: name,
+			subject: confirmSubject,
+			text: confirmationText(body),
+			html: confirmationHtml(body),
+			replyTo: organiser,
+		});
+	} catch (err) {
+		console.error("Confirmation email failed:", err);
+		return json({ ok: false, error: emailErrorMessage(err) }, 502);
 	}
 
 	try {
-		await env.SEND_EMAIL.send({
-			from: { email: fromEmail, name: "ZEMS Alumni Meet" },
-			to: [{ email: to }],
-			replyTo: { email, name },
-			subject,
+		await deliverEmail(env, {
+			to: organiser,
+			toName: "ZEMS Organiser",
+			subject: organiserSubject,
 			text: fieldLines(body),
-			html: `<pre style="font-family:sans-serif;font-size:14px;line-height:1.5">${fieldLines(body).replace(/</g, "&lt;")}</pre>`,
+			html: organiserHtml(body),
+			replyTo: email,
 		});
 	} catch (err) {
-		console.error("Send email failed:", err);
-		return json({
-			ok: false,
-			error: "Could not send registration email. Please try again or contact the organisers.",
-		}, 502);
+		console.error("Organiser copy failed:", err);
 	}
 
-	return json({ ok: true, message: "Thank you! Your registration has been received." });
+	// Does not block registration if the sheet fails
+	await appendToGoogleSheet(env, body);
+
+	return json({
+		ok: true,
+		message: `Thank you, ${name}! A confirmation email has been sent to ${email}.`,
+	});
 }
 
 export default {

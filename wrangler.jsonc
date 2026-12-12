@@ -12,13 +12,10 @@
     { "pattern": "www.zems.online", "custom_domain": true }
   ],
   "vars": {
-    "REGISTRATION_TO": "yoursureshnaik@gmail.com",
-    "REGISTRATION_FROM": "registrations@zems.online"
+    "REGISTRATION_TO": "zemsbidecinnial2027@gmail.com",
+    "REGISTRATION_FROM": "noreply@zems.online"
   },
   "send_email": [
-    {
-      "name": "SEND_EMAIL",
-      "allowed_destination_addresses": ["yoursureshnaik@gmail.com"]
-    }
+    { "name": "SEND_EMAIL" }
   ]
 }
