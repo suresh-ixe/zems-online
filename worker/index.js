@@ -39,14 +39,20 @@ function fieldRows(body) {
 		["Registration type", body.registrationType === "staff" ? "Staff" : "Student / Alumni"],
 		["Name", body.name],
 		["Batch (year)", body.batch || "—"],
+		["Friends' names", body.friends || "—"],
+		["Current status", body.currentStatus || "—"],
+		["College / Company & location", body.statusDetails || "—"],
+		["Marital status", body.maritalStatus || "—"],
 		["Phone", body.phone],
 		["Email", body.email],
 		["People attending", body.guests],
+		["Extra people details", body.extraPeopleDetails || "—"],
 		["T-shirt size", body.tshirtSize],
 		["Food preference", body.food === "nonveg" ? "Non-vegetarian" : "Vegetarian"],
 		["Accommodation required", body.accommodation === "yes" ? "Yes" : "No"],
 		["Donation", fee.donation > 0 ? `₹${fee.donation}` : "—"],
 		["Payment", fee.label],
+		["Transaction ID", body.transactionId || "—"],
 		["Testimonial", body.testimonial || "—"],
 	];
 }
@@ -269,9 +275,23 @@ async function handleRegister(request, env) {
 	const registrationType = body.registrationType === "staff" ? "staff" : "student";
 	const name = String(body.name || "").trim();
 	const batch = String(body.batch || "").trim();
+	const friends = String(body.friends || "").trim().slice(0, 300);
+	const currentStatus = String(body.currentStatus || "").trim().slice(0, 100);
+	const statusDetails = String(body.statusDetails || "").trim().slice(0, 300);
+	const maritalStatus = String(body.maritalStatus || "").trim().slice(0, 60);
+	const transactionId = String(body.transactionId || "").trim().slice(0, 100);
 	const phone = String(body.phone || "").trim();
 	const email = String(body.email || "").trim().toLowerCase();
 	const guests = Number(body.guests);
+	const extraList = Array.isArray(body.extraPeopleList) ? body.extraPeopleList.slice(0, 3) : [];
+	const extraPeopleDetails = extraList
+		.map((p) => {
+			const n = String(p?.name || "").trim();
+			const a = String(p?.age || "").trim();
+			return n ? `${n} (${a || "?"})` : "";
+		})
+		.filter(Boolean)
+		.join(", ");
 	const tshirtSize = String(body.tshirtSize || "").trim();
 	const food = body.food === "nonveg" ? "nonveg" : "veg";
 	const accommodation = body.accommodation === "yes" ? "yes" : "no";
@@ -285,11 +305,14 @@ async function handleRegister(request, env) {
 	if (testimonialWords > 300) {
 		return json({ ok: false, error: "Testimonial must be 300 words or fewer." }, 400);
 	}
-	if (!Number.isFinite(guests) || guests < 1 || guests > 20) {
-		return json({ ok: false, error: "Please enter a valid number of attendees." }, 400);
+	if (!Number.isFinite(guests) || guests < 1 || guests > 4) {
+		return json({ ok: false, error: "Maximum 3 extra people allowed (4 total)." }, 400);
 	}
-	if (registrationType === "student" && !batch) {
-		return json({ ok: false, error: "Batch year is required for student registration." }, 400);
+	if (guests > 1 && extraList.length < guests - 1) {
+		return json({ ok: false, error: "Please enter name and age for each extra person." }, 400);
+	}
+	if (registrationType === "student" && (!batch || !friends || !currentStatus || !statusDetails || !maritalStatus)) {
+		return json({ ok: false, error: "Please fill in batch, friends' names, current status, and marital status." }, 400);
 	}
 
 	const donation = Math.max(0, Math.floor(Number(body.donation) || 0));
@@ -297,6 +320,9 @@ async function handleRegister(request, env) {
 	const attachments = [];
 	const needsPayment = registrationType === "student" || donation > 0;
 	if (needsPayment) {
+		if (!transactionId) {
+			return json({ ok: false, error: "Please enter your Transaction ID / UPI reference number." }, 400);
+		}
 		if (!screenshot || !screenshot.content || !screenshot.filename) {
 			return json({ ok: false, error: "Please upload your payment screenshot." }, 400);
 		}
@@ -313,13 +339,19 @@ async function handleRegister(request, env) {
 		registrationType,
 		name,
 		batch,
+		friends,
+		currentStatus,
+		statusDetails,
+		maritalStatus,
 		phone,
 		email,
 		guests,
+		extraPeopleDetails,
 		tshirtSize,
 		food,
 		accommodation,
 		donation,
+		transactionId,
 		testimonial,
 	};
 

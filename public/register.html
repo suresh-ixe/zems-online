@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Register – ZEMS Bidecennial Celebrations 2027</title>
+  <title>Student Registration – ZEMS Bidecennial Celebrations 2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800&family=Nunito:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
   </header>
 
   <div class="page-head">
-    <h1>Bidecennial Celebrations Registration</h1>
+    <h1>Student / Alumni Registration</h1>
     <p>20 Years of Zeal &amp; Excellence &middot; 16 January 2027 &middot; ZEMS School Campus</p>
     <p class="deadline-banner">Last date to register: <strong>2 January 2027</strong></p>
   </div>
@@ -35,28 +35,10 @@
       </p>
 
       <form id="reg-form">
-        <fieldset class="type-picker">
-          <legend>I am registering as</legend>
-          <label class="radio-card">
-            <input type="radio" name="registrationType" value="student" checked>
-            <span>
-              <strong>Student / Alumni</strong>
-              <small>Registration fee applies (pay via QR below)</small>
-            </span>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="registrationType" value="staff">
-            <span>
-              <strong>Staff</strong>
-              <small>No payment required</small>
-            </span>
-          </label>
-        </fieldset>
-
         <label for="name">Full name</label>
         <input id="name" name="name" required autocomplete="name">
 
-        <label for="batch" id="batch-label">Select batch (year of passing out)</label>
+        <label for="batch">Select batch (year of passing out)</label>
         <select id="batch" name="batch" required>
           <option value="">Select your batch</option>
           <option value="2025">2025 (&#8377;400)</option>
@@ -76,26 +58,49 @@
           <option value="Other">Other batch (&#8377;700)</option>
         </select>
 
+        <label for="friend1">Enter two of your friends&rsquo; names</label>
+        <div class="two-col">
+          <input id="friend1" name="friend1" placeholder="Friend 1 name" required>
+          <input id="friend2" name="friend2" placeholder="Friend 2 name" required>
+        </div>
+
+        <label for="currentStatus">Current status</label>
+        <select id="currentStatus" name="currentStatus" required>
+          <option value="">Select current status</option>
+          <option value="Education">Education</option>
+          <option value="Job">Job</option>
+          <option value="Others">Others (Business, Job searching, etc.)</option>
+        </select>
+
+        <div id="status-details-group" class="hidden">
+          <label for="orgName" id="org-label">College / Company name</label>
+          <div class="two-col">
+            <input id="orgName" name="orgName" placeholder="Name">
+            <input id="orgLocation" name="orgLocation" placeholder="Location (City)">
+          </div>
+        </div>
+
+        <label>Marital status</label>
+        <div class="inline-options">
+          <label class="chip"><input type="radio" name="maritalStatus" value="Single" required> Single</label>
+          <label class="chip"><input type="radio" name="maritalStatus" value="Married"> Married</label>
+          <label class="chip"><input type="radio" name="maritalStatus" value="Choose not to disclose"> Choose not to disclose</label>
+        </div>
+
         <label for="phone">Phone</label>
         <input id="phone" name="phone" type="tel" required autocomplete="tel">
 
         <label for="email">Email</label>
         <input id="email" name="email" type="email" required autocomplete="email">
 
-        <label for="extraPeople">Extra people attending with you (&#8377;500 per person)</label>
+        <label for="extraPeople">Extra people attending with you (max 3 &middot; &#8377;500 per person)</label>
         <select id="extraPeople" name="extraPeople" required>
           <option value="0">0 &ndash; Just me</option>
           <option value="1">1 extra person (+&#8377;500)</option>
           <option value="2">2 extra people (+&#8377;1,000)</option>
           <option value="3">3 extra people (+&#8377;1,500)</option>
-          <option value="4">4 extra people (+&#8377;2,000)</option>
-          <option value="5">5 extra people (+&#8377;2,500)</option>
-          <option value="6">6 extra people (+&#8377;3,000)</option>
-          <option value="7">7 extra people (+&#8377;3,500)</option>
-          <option value="8">8 extra people (+&#8377;4,000)</option>
-          <option value="9">9 extra people (+&#8377;4,500)</option>
-          <option value="10">10 extra people (+&#8377;5,000)</option>
         </select>
+        <div id="extra-people-fields" class="extra-people-fields"></div>
 
         <div class="tshirt-block">
           <div class="tshirt-fields">
@@ -138,11 +143,17 @@
           <h2>Registration payment</h2>
           <div class="amount-box">
             <span class="amount-label">Amount to be paid</span>
-            <strong class="amount-value" id="fee-total">&#8377;700</strong>
-            <span class="amount-breakdown" id="fee-breakdown">Select your batch to see exact fee</span>
+            <strong class="amount-value" id="fee-total">&mdash;</strong>
+            <span class="amount-breakdown" id="fee-breakdown">Select your batch above to calculate the amount</span>
           </div>
-          <p>Scan the QR code below to pay the exact amount shown above, then upload your payment screenshot before submitting.</p>
+          <p>Scan the QR code below to pay the exact amount shown above, then enter your Transaction ID and upload your payment screenshot before submitting.</p>
           <img src="QR-code.png" alt="Payment QR code" class="payment-qr">
+          <div class="qr-download-wrap">
+            <a href="QR-code.png" download="ZEMS-Payment-QR.png" class="btn btn-qr-download">&#11015; Download QR Code</a>
+          </div>
+
+          <label for="transactionId">Transaction ID / UPI Reference Number (UTR)</label>
+          <input id="transactionId" name="transactionId" placeholder="e.g. 434812345678" required>
 
           <label for="paymentScreenshot">Upload payment screenshot (image, max 5 MB)</label>
           <input id="paymentScreenshot" name="paymentScreenshot" type="file" accept="image/*" required>
@@ -165,6 +176,7 @@
       <p><strong>Zion English Medium School (ZEMS)</strong> &middot; Bidecennial Celebrations 2027</p>
       <p style="margin-top:6px">For any questions or issues, contact <a href="mailto:zemsbidecinnial2027@gmail.com" style="color:var(--gold-light);text-decoration:underline">zemsbidecinnial2027@gmail.com</a> &middot; <a href="tel:9347154827" style="color:var(--gold-light)">9347154827</a> / <a href="tel:8790592259" style="color:var(--gold-light)">8790592259</a></p>
       <p style="margin-top:6px">&copy; 2026 ZEMS. All rights reserved.</p>
+      <p style="margin-top:6px">Made with ❤️ by Suresh Naik</p>
     </div>
   </footer>
 
@@ -173,27 +185,20 @@
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
     const form = document.getElementById("reg-form");
     const closedMsg = document.getElementById("closed-msg");
-    const paymentBlock = document.getElementById("payment-block");
     const batchSelect = document.getElementById("batch");
-    const batchLabel = document.getElementById("batch-label");
+    const statusSelect = document.getElementById("currentStatus");
+    const statusDetailsGroup = document.getElementById("status-details-group");
+    const orgLabel = document.getElementById("org-label");
+    const orgNameInput = document.getElementById("orgName");
+    const orgLocationInput = document.getElementById("orgLocation");
     const extraSelect = document.getElementById("extraPeople");
+    const extraPeopleFields = document.getElementById("extra-people-fields");
     const donationInput = document.getElementById("donation");
     const screenshotInput = document.getElementById("paymentScreenshot");
     const fileInfo = document.getElementById("file-info");
     const testimonialInput = document.getElementById("testimonial");
     const wordCountEl = document.getElementById("word-count");
     const feeTotalEl = document.getElementById("fee-total");
-
-    function countWords(text) {
-      const trimmed = String(text || "").trim();
-      return trimmed ? trimmed.split(/\s+/).length : 0;
-    }
-
-    testimonialInput.addEventListener("input", () => {
-      const count = countWords(testimonialInput.value);
-      wordCountEl.textContent = `${count} / 300 words`;
-      wordCountEl.style.color = count > 300 ? "var(--accent)" : "var(--charcoal-soft)";
-    });
     const feeBreakdownEl = document.getElementById("fee-breakdown");
     const msg = document.getElementById("msg");
     const submitBtn = document.getElementById("submit-btn");
@@ -217,33 +222,25 @@
       }
     }
 
-    function isStaff() {
-      return document.querySelector('input[name="registrationType"]:checked')?.value === "staff";
+    function countWords(text) {
+      const trimmed = String(text || "").trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
     }
+
+    testimonialInput.addEventListener("input", () => {
+      const count = countWords(testimonialInput.value);
+      wordCountEl.textContent = `${count} / 300 words`;
+      wordCountEl.style.color = count > 300 ? "var(--accent)" : "var(--charcoal-soft)";
+    });
 
     function getDonation() {
       return Math.max(0, Math.floor(Number(donationInput.value) || 0));
     }
 
     function updateFee() {
-      const staff = isStaff();
-      const donation = getDonation();
-
-      if (staff) {
-        const showPay = donation > 0;
-        paymentBlock.classList.toggle("hidden", !showPay);
-        screenshotInput.required = showPay;
-        if (showPay) {
-          feeTotalEl.textContent = "₹" + donation.toLocaleString("en-IN");
-          feeBreakdownEl.textContent = `Staff registration: Free + Donation: ₹${donation.toLocaleString("en-IN")}`;
-        }
-        return;
-      }
-
-      paymentBlock.classList.remove("hidden");
-      screenshotInput.required = true;
       const batch = batchSelect.value;
       const extra = Math.max(0, Number(extraSelect.value) || 0);
+      const donation = getDonation();
       if (!batch) {
         feeTotalEl.textContent = "—";
         feeBreakdownEl.textContent = "Select your batch above to calculate the amount";
@@ -259,20 +256,47 @@
       feeBreakdownEl.textContent = parts.join(" + ") + (parts.length > 1 ? ` = ₹${total.toLocaleString("en-IN")}` : "");
     }
 
-    function syncTypeUI() {
-      const staff = isStaff();
-      batchSelect.required = !staff;
-      batchLabel.textContent = staff
-        ? "Select batch (optional for staff)"
-        : "Select batch (year of passing out)";
-      updateFee();
+    function renderExtraPeopleFields() {
+      const count = Math.max(0, Math.min(3, Number(extraSelect.value) || 0));
+      extraPeopleFields.innerHTML = "";
+      for (let i = 1; i <= count; i++) {
+        const row = document.createElement("div");
+        row.className = "extra-person-row";
+        row.innerHTML = `
+          <input type="text" name="extraName${i}" placeholder="Extra person ${i} name" required>
+          <input type="number" name="extraAge${i}" placeholder="Age" min="1" max="120" required>
+        `;
+        extraPeopleFields.appendChild(row);
+      }
     }
 
-    document.querySelectorAll('input[name="registrationType"]').forEach(el => {
-      el.addEventListener("change", syncTypeUI);
-    });
+    function syncStatusUI() {
+      const val = statusSelect.value;
+      const show = Boolean(val);
+      statusDetailsGroup.classList.toggle("hidden", !show);
+      orgNameInput.required = show;
+      orgLocationInput.required = show;
+      if (val === "Education") {
+        orgLabel.textContent = "College name & location";
+        orgNameInput.placeholder = "College name";
+        orgLocationInput.placeholder = "Location (City)";
+      } else if (val === "Job") {
+        orgLabel.textContent = "Company name & location";
+        orgNameInput.placeholder = "Company name";
+        orgLocationInput.placeholder = "Location (City)";
+      } else if (val === "Others") {
+        orgLabel.textContent = "Details (Business / Job searching / Other) & location";
+        orgNameInput.placeholder = "e.g. Business / Job searching";
+        orgLocationInput.placeholder = "Location (City)";
+      }
+    }
+
+    statusSelect.addEventListener("change", syncStatusUI);
     batchSelect.addEventListener("change", updateFee);
-    extraSelect.addEventListener("change", updateFee);
+    extraSelect.addEventListener("change", () => {
+      renderExtraPeopleFields();
+      updateFee();
+    });
     donationInput.addEventListener("input", updateFee);
     screenshotInput.addEventListener("change", () => {
       const f = screenshotInput.files?.[0];
@@ -286,7 +310,7 @@
         fileInfo.style.color = "var(--teal)";
       }
     });
-    syncTypeUI();
+    updateFee();
 
     if (Date.now() > DEADLINE) {
       form.classList.add("hidden");
@@ -325,48 +349,62 @@
         setBtnState("idle");
         return;
       }
-      const extraPeople = Number(fd.get("extraPeople")) || 0;
-      const donation = getDonation();
-      const needsPayment = !isStaff() || donation > 0;
-      let paymentScreenshot = null;
+      const extraPeople = Math.max(0, Math.min(3, Number(fd.get("extraPeople")) || 0));
+      const extraPeopleList = [];
+      for (let i = 1; i <= extraPeople; i++) {
+        const ename = String(fd.get(`extraName${i}`) || "").trim();
+        const eage = String(fd.get(`extraAge${i}`) || "").trim();
+        if (!ename || !eage) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = `Please enter name and age for extra person ${i}.`;
+          setBtnState("idle");
+          return;
+        }
+        extraPeopleList.push({ name: ename, age: eage });
+      }
 
-      if (needsPayment) {
-        const file = screenshotInput.files?.[0];
-        if (!file) {
-          msg.style.color = "var(--accent)";
-          msg.textContent = "Please upload your payment screenshot.";
-          setBtnState("idle");
-          return;
-        }
-        if (file.size > MAX_FILE_BYTES) {
-          msg.style.color = "var(--accent)";
-          msg.textContent = "Payment screenshot must be under 5 MB.";
-          setBtnState("idle");
-          return;
-        }
-        try {
-          paymentScreenshot = await readFileAsBase64(file);
-        } catch (err) {
-          msg.style.color = "var(--accent)";
-          msg.textContent = err.message;
-          setBtnState("idle");
-          return;
-        }
+      const file = screenshotInput.files?.[0];
+      if (!file) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Please upload your payment screenshot.";
+        setBtnState("idle");
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Payment screenshot must be under 5 MB.";
+        setBtnState("idle");
+        return;
+      }
+      let paymentScreenshot;
+      try {
+        paymentScreenshot = await readFileAsBase64(file);
+      } catch (err) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = err.message;
+        setBtnState("idle");
+        return;
       }
 
       const payload = {
-        registrationType: fd.get("registrationType"),
+        registrationType: "student",
         name: fd.get("name"),
         batch: fd.get("batch"),
+        friends: [String(fd.get("friend1") || "").trim(), String(fd.get("friend2") || "").trim()].filter(Boolean).join(", "),
+        currentStatus: fd.get("currentStatus"),
+        statusDetails: [String(fd.get("orgName") || "").trim(), String(fd.get("orgLocation") || "").trim()].filter(Boolean).join(" — "),
+        maritalStatus: fd.get("maritalStatus"),
         phone: fd.get("phone"),
         email: fd.get("email"),
         extraPeople,
+        extraPeopleList,
         guests: 1 + extraPeople,
         tshirtSize: fd.get("tshirtSize"),
         food: fd.get("food"),
         accommodation: fd.get("accommodation"),
         testimonial: fd.get("testimonial"),
-        donation,
+        donation: getDonation(),
+        transactionId: String(fd.get("transactionId") || "").trim(),
         paymentScreenshot,
       };
 
@@ -390,7 +428,9 @@
         fileInfo.textContent = "";
         wordCountEl.textContent = "0 / 300 words";
         wordCountEl.style.color = "var(--charcoal-soft)";
-        syncTypeUI();
+        renderExtraPeopleFields();
+        syncStatusUI();
+        updateFee();
       } catch {
         msg.style.color = "var(--accent)";
         msg.textContent = "Network error. Please check your connection and try again.";

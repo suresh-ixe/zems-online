@@ -270,6 +270,9 @@ footer strong { color: var(--white); font-family: var(--display); }
   margin-top: 22px; padding: 18px 20px; border-radius: 10px;
   background: rgba(212, 160, 23, .08); border: 1px solid rgba(212, 160, 23, .45);
 }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.extra-people-fields { display: grid; gap: 10px; margin-top: 10px; }
+.extra-person-row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
 .donation-box label { margin-top: 0; }
 .donation-note { font-size: 13.5px; color: var(--charcoal-soft); margin-bottom: 10px; line-height: 1.5; }
 
@@ -280,6 +283,12 @@ footer strong { color: var(--white); font-family: var(--display); }
 .payment-block h2 { font-family: var(--display); font-size: 17px; color: var(--navy); margin-bottom: 8px; }
 .payment-block p { font-size: 14px; color: var(--charcoal-soft); margin-bottom: 14px; }
 .payment-qr { max-width: 220px; width: 100%; border-radius: 8px; display: block; margin: 0 auto; }
+.qr-download-wrap { text-align: center; margin: 12px 0 8px; }
+.form-wrap .btn-qr-download {
+  width: auto; margin-top: 0; padding: 9px 18px; font-size: 12px;
+  background: var(--navy); color: var(--white);
+}
+.form-wrap .btn-qr-download:hover { background: var(--teal); color: var(--white); }
 
 .form-closed {
   padding: 16px; border-radius: 8px; background: #fde8e4; color: #9c3d1f; font-weight: 600; margin-bottom: 16px;

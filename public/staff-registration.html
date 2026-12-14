@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Registration – ZEMS Bidecennial Celebrations 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800&family=Nunito:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="siteHeader" class="scrolled" style="position:absolute;background:transparent;box-shadow:none">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <strong>ZEMS</strong>
+        <span>Zion English Medium School</span>
+      </a>
+      <nav class="primary">
+        <a href="index.html" class="btn btn-outline">&larr; Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <h1>Staff Registration</h1>
+    <p>20 Years of Zeal &amp; Excellence &middot; 16 January 2027 &middot; ZEMS School Campus</p>
+    <p class="deadline-banner">Last date to register: <strong>2 January 2027</strong> &middot; No registration fee for staff</p>
+  </div>
+
+  <main>
+    <div class="form-wrap form-wrap-wide">
+      <p id="closed-msg" class="form-closed hidden" role="alert">
+        Registration is closed. The last date was 2 January 2027.
+      </p>
+
+      <form id="reg-form">
+        <label for="name">Full name</label>
+        <input id="name" name="name" required autocomplete="name">
+
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" required autocomplete="tel">
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email">
+
+        <label for="extraPeople">Extra people attending with you (max 3)</label>
+        <select id="extraPeople" name="extraPeople" required>
+          <option value="0">0 &ndash; Just me</option>
+          <option value="1">1 extra person</option>
+          <option value="2">2 extra people</option>
+          <option value="3">3 extra people</option>
+        </select>
+        <div id="extra-people-fields" class="extra-people-fields"></div>
+
+        <div class="tshirt-block">
+          <div class="tshirt-fields">
+            <label for="tshirtSize">T-shirt size</label>
+            <select id="tshirtSize" name="tshirtSize" required>
+              <option value="">Select size</option>
+              <option>XS</option><option>S</option><option>M</option><option>L</option>
+              <option>XL</option><option>XXL</option><option>XXXL</option>
+            </select>
+          </div>
+          <figure class="tshirt-preview">
+            <img src="t-shirt.png" alt="Event T-shirt sample">
+            <figcaption>Event T-shirt</figcaption>
+          </figure>
+        </div>
+
+        <label>Food preference</label>
+        <div class="inline-options">
+          <label class="chip"><input type="radio" name="food" value="veg" checked> Vegetarian</label>
+          <label class="chip"><input type="radio" name="food" value="nonveg"> Non-vegetarian</label>
+        </div>
+
+        <label>Accommodation required?</label>
+        <div class="inline-options">
+          <label class="chip"><input type="radio" name="accommodation" value="no" checked> No</label>
+          <label class="chip"><input type="radio" name="accommodation" value="yes"> Yes</label>
+        </div>
+
+        <label for="testimonial">Testimonial (max 300 words)</label>
+        <textarea id="testimonial" name="testimonial" rows="4" required placeholder="Share a memory or message for the reunion booklet / display…"></textarea>
+        <p id="word-count" class="file-info" style="color:var(--charcoal-soft)">0 / 300 words</p>
+
+        <div class="donation-box">
+          <label for="donation">Support the Celebration &ndash; Optional Donation (&#8377;)</label>
+          <p class="donation-note">Staff registration is free. The estimated cost of hosting the Bidecennial Celebrations is around <strong>&#8377;4.5 Lakh</strong>. If you would like to contribute an optional donation towards the event, enter an amount below.</p>
+          <input id="donation" name="donation" type="number" min="0" step="1" placeholder="Enter amount in ₹ (optional)">
+        </div>
+
+        <div id="payment-block" class="payment-block hidden">
+          <h2>Donation payment</h2>
+          <div class="amount-box">
+            <span class="amount-label">Donation amount</span>
+            <strong class="amount-value" id="fee-total">&#8377;0</strong>
+            <span class="amount-breakdown" id="fee-breakdown"></span>
+          </div>
+          <p>Scan the QR code below to pay your donation, then enter your Transaction ID and upload the payment screenshot before submitting.</p>
+          <img src="QR-code.png" alt="Payment QR code" class="payment-qr">
+          <div class="qr-download-wrap">
+            <a href="QR-code.png" download="ZEMS-Payment-QR.png" class="btn btn-qr-download">&#11015; Download QR Code</a>
+          </div>
+
+          <label for="transactionId">Transaction ID / UPI Reference Number (UTR)</label>
+          <input id="transactionId" name="transactionId" placeholder="e.g. 434812345678">
+
+          <label for="paymentScreenshot">Upload payment screenshot (image, max 5 MB)</label>
+          <input id="paymentScreenshot" name="paymentScreenshot" type="file" accept="image/*">
+          <p id="file-info" class="file-info"></p>
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="submit-btn">
+          <span class="btn-spinner hidden" id="btn-spinner" aria-hidden="true"></span>
+          <span id="btn-text">Register</span>
+        </button>
+        <p id="msg" class="form-msg" role="status"></p>
+      </form>
+      <p class="contact-help">Facing any issues with registration? Contact us at <a href="mailto:zemsbidecinnial2027@gmail.com">zemsbidecinnial2027@gmail.com</a> or call <a href="tel:9347154827">9347154827</a> / <a href="tel:8790592259">8790592259</a>.</p>
+      <a class="back-link" href="index.html">&larr; Back to home</a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>Zion English Medium School (ZEMS)</strong> &middot; Bidecennial Celebrations 2027</p>
+      <p style="margin-top:6px">For any questions or issues, contact <a href="mailto:zemsbidecinnial2027@gmail.com" style="color:var(--gold-light);text-decoration:underline">zemsbidecinnial2027@gmail.com</a> &middot; <a href="tel:9347154827" style="color:var(--gold-light)">9347154827</a> / <a href="tel:8790592259" style="color:var(--gold-light)">8790592259</a></p>
+      <p style="margin-top:6px">&copy; 2026 ZEMS. All rights reserved.</p>
+      <p style="margin-top:6px">Made with ❤️ by Suresh Naik</p>
+    </div>
+  </footer>
+
+  <script>
+    const DEADLINE = Date.parse("2027-01-02T23:59:59+05:30");
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const form = document.getElementById("reg-form");
+    const closedMsg = document.getElementById("closed-msg");
+    const paymentBlock = document.getElementById("payment-block");
+    const extraSelect = document.getElementById("extraPeople");
+    const extraPeopleFields = document.getElementById("extra-people-fields");
+    const donationInput = document.getElementById("donation");
+    const transactionIdInput = document.getElementById("transactionId");
+    const screenshotInput = document.getElementById("paymentScreenshot");
+    const fileInfo = document.getElementById("file-info");
+    const testimonialInput = document.getElementById("testimonial");
+    const wordCountEl = document.getElementById("word-count");
+    const feeTotalEl = document.getElementById("fee-total");
+    const feeBreakdownEl = document.getElementById("fee-breakdown");
+    const msg = document.getElementById("msg");
+    const submitBtn = document.getElementById("submit-btn");
+    const btnSpinner = document.getElementById("btn-spinner");
+    const btnText = document.getElementById("btn-text");
+
+    function setBtnState(state) {
+      submitBtn.classList.remove("btn-confirmed");
+      btnSpinner.classList.add("hidden");
+      if (state === "loading") {
+        submitBtn.disabled = true;
+        btnSpinner.classList.remove("hidden");
+        btnText.textContent = "Registering…";
+      } else if (state === "confirmed") {
+        submitBtn.disabled = true;
+        submitBtn.classList.add("btn-confirmed");
+        btnText.textContent = "✓ Registration Confirmed";
+      } else {
+        submitBtn.disabled = false;
+        btnText.textContent = "Register";
+      }
+    }
+
+    function countWords(text) {
+      const trimmed = String(text || "").trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
+    }
+
+    testimonialInput.addEventListener("input", () => {
+      const count = countWords(testimonialInput.value);
+      wordCountEl.textContent = `${count} / 300 words`;
+      wordCountEl.style.color = count > 300 ? "var(--accent)" : "var(--charcoal-soft)";
+    });
+
+    function getDonation() {
+      return Math.max(0, Math.floor(Number(donationInput.value) || 0));
+    }
+
+    function updateDonationUI() {
+      const donation = getDonation();
+      const showPay = donation > 0;
+      paymentBlock.classList.toggle("hidden", !showPay);
+      screenshotInput.required = showPay;
+      transactionIdInput.required = showPay;
+      if (showPay) {
+        feeTotalEl.textContent = "₹" + donation.toLocaleString("en-IN");
+        feeBreakdownEl.textContent = `Staff registration: Free + Donation: ₹${donation.toLocaleString("en-IN")}`;
+      }
+    }
+
+    function renderExtraPeopleFields() {
+      const count = Math.max(0, Math.min(3, Number(extraSelect.value) || 0));
+      extraPeopleFields.innerHTML = "";
+      for (let i = 1; i <= count; i++) {
+        const row = document.createElement("div");
+        row.className = "extra-person-row";
+        row.innerHTML = `
+          <input type="text" name="extraName${i}" placeholder="Extra person ${i} name" required>
+          <input type="number" name="extraAge${i}" placeholder="Age" min="1" max="120" required>
+        `;
+        extraPeopleFields.appendChild(row);
+      }
+    }
+
+    extraSelect.addEventListener("change", renderExtraPeopleFields);
+    donationInput.addEventListener("input", updateDonationUI);
+    screenshotInput.addEventListener("change", () => {
+      const f = screenshotInput.files?.[0];
+      if (!f) { fileInfo.textContent = ""; return; }
+      if (f.size > MAX_FILE_BYTES) {
+        fileInfo.textContent = "File is larger than 5 MB. Please choose a smaller screenshot.";
+        fileInfo.style.color = "var(--accent)";
+        screenshotInput.value = "";
+      } else {
+        fileInfo.textContent = `Selected: ${f.name} (${Math.round(f.size / 1024)} KB)`;
+        fileInfo.style.color = "var(--teal)";
+      }
+    });
+    updateDonationUI();
+
+    if (Date.now() > DEADLINE) {
+      form.classList.add("hidden");
+      closedMsg.classList.remove("hidden");
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const base64 = result.includes(",") ? result.split(",")[1] : result;
+          resolve({ filename: file.name, type: file.type || "image/png", content: base64 });
+        };
+        reader.onerror = () => reject(new Error("Could not read screenshot file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      msg.textContent = "";
+      setBtnState("loading");
+
+      const fd = new FormData(form);
+      const testimonialWords = countWords(fd.get("testimonial"));
+      if (testimonialWords === 0) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Please write a testimonial.";
+        setBtnState("idle");
+        return;
+      }
+      if (testimonialWords > 300) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = `Testimonial must be 300 words or fewer (currently ${testimonialWords} words).`;
+        setBtnState("idle");
+        return;
+      }
+      const extraPeople = Math.max(0, Math.min(3, Number(fd.get("extraPeople")) || 0));
+      const extraPeopleList = [];
+      for (let i = 1; i <= extraPeople; i++) {
+        const ename = String(fd.get(`extraName${i}`) || "").trim();
+        const eage = String(fd.get(`extraAge${i}`) || "").trim();
+        if (!ename || !eage) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = `Please enter name and age for extra person ${i}.`;
+          setBtnState("idle");
+          return;
+        }
+        extraPeopleList.push({ name: ename, age: eage });
+      }
+
+      const donation = getDonation();
+      let paymentScreenshot = null;
+      if (donation > 0) {
+        const file = screenshotInput.files?.[0];
+        if (!file) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = "Please upload your donation payment screenshot.";
+          setBtnState("idle");
+          return;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = "Payment screenshot must be under 5 MB.";
+          setBtnState("idle");
+          return;
+        }
+        try {
+          paymentScreenshot = await readFileAsBase64(file);
+        } catch (err) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = err.message;
+          setBtnState("idle");
+          return;
+        }
+      }
+
+      const payload = {
+        registrationType: "staff",
+        name: fd.get("name"),
+        batch: "",
+        friends: "",
+        phone: fd.get("phone"),
+        email: fd.get("email"),
+        extraPeople,
+        extraPeopleList,
+        guests: 1 + extraPeople,
+        tshirtSize: fd.get("tshirtSize"),
+        food: fd.get("food"),
+        accommodation: fd.get("accommodation"),
+        testimonial: fd.get("testimonial"),
+        donation,
+        transactionId: String(fd.get("transactionId") || "").trim(),
+        paymentScreenshot,
+      };
+
+      try {
+        const res = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = data.error || "Something went wrong. Please try again.";
+          setBtnState("idle");
+          return;
+        }
+        msg.style.color = "#1b7a43";
+        msg.textContent = data.message || "Registration confirmed! Check your email for details.";
+        setBtnState("confirmed");
+        form.reset();
+        fileInfo.textContent = "";
+        wordCountEl.textContent = "0 / 300 words";
+        wordCountEl.style.color = "var(--charcoal-soft)";
+        renderExtraPeopleFields();
+        updateDonationUI();
+      } catch {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Network error. Please check your connection and try again.";
+        setBtnState("idle");
+      }
+    });
+  </script>
+</body>
+</html>
