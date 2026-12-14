@@ -38,6 +38,12 @@
         <label for="name">Full name</label>
         <input id="name" name="name" required autocomplete="name">
 
+        <label>Gender</label>
+        <div class="inline-options">
+          <label class="chip"><input type="radio" name="gender" value="Male" required> Male</label>
+          <label class="chip"><input type="radio" name="gender" value="Female"> Female</label>
+        </div>
+
         <label for="phone">Phone</label>
         <input id="phone" name="phone" type="tel" required autocomplete="tel">
 
@@ -306,6 +312,7 @@
       const payload = {
         registrationType: "staff",
         name: fd.get("name"),
+        gender: fd.get("gender"),
         batch: "",
         friends: "",
         phone: fd.get("phone"),

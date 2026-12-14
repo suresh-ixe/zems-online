@@ -23,7 +23,13 @@ function calculateFee(body) {
 		}
 		return { total: 0, donation: 0, label: "Not required (staff)" };
 	}
-	const base = body.batch === "2024" || body.batch === "2025" ? 400 : 700;
+	const isRecentBatch =
+		body.batch === "2025-2026" ||
+		body.batch === "2024-2025" ||
+		body.batch === "2023-2024" ||
+		body.batch === "2024" ||
+		body.batch === "2025";
+	const base = isRecentBatch ? 400 : 700;
 	const extraCount = Math.max(0, (Number(body.guests) || 1) - 1);
 	const total = base + extraCount * 500 + donation;
 	const parts = [`₹${base}`];
@@ -38,6 +44,7 @@ function fieldRows(body) {
 	return [
 		["Registration type", body.registrationType === "staff" ? "Staff" : "Student / Alumni"],
 		["Name", body.name],
+		["Gender", body.gender || "—"],
 		["Batch (year)", body.batch || "—"],
 		["Friends' names", body.friends || "—"],
 		["Current status", body.currentStatus || "—"],
@@ -274,6 +281,7 @@ async function handleRegister(request, env) {
 
 	const registrationType = body.registrationType === "staff" ? "staff" : "student";
 	const name = String(body.name || "").trim();
+	const gender = String(body.gender || "").trim().slice(0, 20);
 	const batch = String(body.batch || "").trim();
 	const friends = String(body.friends || "").trim().slice(0, 300);
 	const currentStatus = String(body.currentStatus || "").trim().slice(0, 100);
@@ -299,7 +307,7 @@ async function handleRegister(request, env) {
 	const testimonialWords = testimonial ? testimonial.split(/\s+/).length : 0;
 
 	const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-	if (!name || !phone || !emailOk || !tshirtSize || !testimonial) {
+	if (!name || !gender || !phone || !emailOk || !tshirtSize || !testimonial) {
 		return json({ ok: false, error: "Please fill in all required fields." }, 400);
 	}
 	if (testimonialWords > 300) {
@@ -338,6 +346,7 @@ async function handleRegister(request, env) {
 	body = {
 		registrationType,
 		name,
+		gender,
 		batch,
 		friends,
 		currentStatus,
