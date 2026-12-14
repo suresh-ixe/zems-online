@@ -44,6 +44,22 @@
           <label class="chip"><input type="radio" name="gender" value="Female"> Female</label>
         </div>
 
+        <label for="workFrom">Period of work (From year &ndash; To year)</label>
+        <div class="two-col">
+          <input id="workFrom" name="workFrom" type="number" min="2005" max="2027" placeholder="From year (e.g. 2012)" required>
+          <input id="workTo" name="workTo" type="text" placeholder="To year (e.g. 2020 or Present)" required>
+        </div>
+
+        <label>Section of work (select all that apply)</label>
+        <div class="inline-options">
+          <label class="chip"><input type="checkbox" name="workSection" value="Pre-school"> Pre-school</label>
+          <label class="chip"><input type="checkbox" name="workSection" value="Primary school"> Primary school</label>
+          <label class="chip"><input type="checkbox" name="workSection" value="High school"> High school</label>
+        </div>
+
+        <label for="subject">Subject</label>
+        <input id="subject" name="subject" placeholder="e.g. Mathematics, English, Science" required>
+
         <label for="phone">Phone</label>
         <input id="phone" name="phone" type="tel" required autocomplete="tel">
 
@@ -256,6 +272,13 @@
       setBtnState("loading");
 
       const fd = new FormData(form);
+      const workSections = fd.getAll("workSection").map((s) => String(s).trim()).filter(Boolean);
+      if (workSections.length === 0) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Please select at least one section of work.";
+        setBtnState("idle");
+        return;
+      }
       const testimonialWords = countWords(fd.get("testimonial"));
       if (testimonialWords === 0) {
         msg.style.color = "var(--accent)";
@@ -313,6 +336,9 @@
         registrationType: "staff",
         name: fd.get("name"),
         gender: fd.get("gender"),
+        workPeriod: `${String(fd.get("workFrom") || "").trim()} – ${String(fd.get("workTo") || "").trim()}`,
+        workSection: workSections.join(", "),
+        subject: String(fd.get("subject") || "").trim(),
         batch: "",
         friends: "",
         phone: fd.get("phone"),

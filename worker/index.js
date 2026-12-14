@@ -45,11 +45,19 @@ function fieldRows(body) {
 		["Registration type", body.registrationType === "staff" ? "Staff" : "Student / Alumni"],
 		["Name", body.name],
 		["Gender", body.gender || "—"],
-		["Batch (year)", body.batch || "—"],
-		["Friends' names", body.friends || "—"],
-		["Current status", body.currentStatus || "—"],
-		["College / Company & location", body.statusDetails || "—"],
-		["Marital status", body.maritalStatus || "—"],
+		...(body.registrationType === "staff"
+			? [
+					["Period of work", body.workPeriod || "—"],
+					["Section of work", body.workSection || "—"],
+					["Subject", body.subject || "—"],
+				]
+			: [
+					["Batch (year)", body.batch || "—"],
+					["Friends' names", body.friends || "—"],
+					["Current status", body.currentStatus || "—"],
+					["College / Company & location", body.statusDetails || "—"],
+					["Marital status", body.maritalStatus || "—"],
+				]),
 		["Phone", body.phone],
 		["Email", body.email],
 		["People attending", body.guests],
@@ -282,6 +290,9 @@ async function handleRegister(request, env) {
 	const registrationType = body.registrationType === "staff" ? "staff" : "student";
 	const name = String(body.name || "").trim();
 	const gender = String(body.gender || "").trim().slice(0, 20);
+	const workPeriod = String(body.workPeriod || "").trim().slice(0, 60);
+	const workSection = String(body.workSection || "").trim().slice(0, 120);
+	const subject = String(body.subject || "").trim().slice(0, 150);
 	const batch = String(body.batch || "").trim();
 	const friends = String(body.friends || "").trim().slice(0, 300);
 	const currentStatus = String(body.currentStatus || "").trim().slice(0, 100);
@@ -322,6 +333,9 @@ async function handleRegister(request, env) {
 	if (registrationType === "student" && (!batch || !friends || !currentStatus || !statusDetails || !maritalStatus)) {
 		return json({ ok: false, error: "Please fill in batch, friends' names, current status, and marital status." }, 400);
 	}
+	if (registrationType === "staff" && (!workPeriod || !workSection || !subject)) {
+		return json({ ok: false, error: "Please fill in period of work, section of work, and subject." }, 400);
+	}
 
 	const donation = Math.max(0, Math.floor(Number(body.donation) || 0));
 	const screenshot = body.paymentScreenshot;
@@ -347,6 +361,9 @@ async function handleRegister(request, env) {
 		registrationType,
 		name,
 		gender,
+		workPeriod,
+		workSection,
+		subject,
 		batch,
 		friends,
 		currentStatus,
